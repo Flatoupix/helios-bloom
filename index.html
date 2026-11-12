@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="HELIOS BLOOM — Jeu de puzzle-arcade stratégique Solarpunk jouable au pouce sur mobile et sur navigateur."
+    />
+    <meta name="theme-color" content="#efe5ce" />
+    <title>HELIOS BLOOM — Cité-Jardin Solarpunk</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-viewport">
+      <main class="game-shell" aria-label="Plateau de jeu Helios Bloom">
+        <!-- Diorama 3D Isométrique Solarpunk -->
+        <div class="diorama-stage">
+          <canvas
+            id="island-canvas"
+            aria-label="Île flottante hexagonale de 19 parcelles. Touche ou glisse pour planter."
+          ></canvas>
+        </div>
+
+        <!-- En-tête : Titre, Modes, Audio, Herbier & Score -->
+        <header class="top-hud">
+          <div class="hud-row">
+            <div class="brand-pill">
+              <span class="brand-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#182e21" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="4.5" fill="#ffd166" />
+                  <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" />
+                </svg>
+              </span>
+              <div class="brand-titles">
+                <h1 class="brand-name">Helios Bloom</h1>
+                <span id="mode-badge" class="mode-badge">Expédition Libre</span>
+              </div>
+            </div>
+
+            <div class="hud-actions">
+              <button
+                id="btn-mode"
+                type="button"
+                class="icon-btn"
+                title="Basculer entre Expédition Libre et Défi du Jour"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="17" rx="3" />
+                  <path d="M8 2v4M16 2v4M3 9h18" />
+                </svg>
+                <span id="btn-mode-label">Défi</span>
+              </button>
+              <button
+                id="btn-codex"
+                type="button"
+                class="icon-btn icon-only"
+                aria-label="Ouvrir l’Herbier et les règles"
+                title="Herbier & Règles"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </button>
+              <button
+                id="btn-sound"
+                type="button"
+                class="icon-btn icon-only"
+                aria-label="Activer ou couper le son"
+                aria-pressed="false"
+                title="Ambiance sonore"
+              >
+                <svg id="sound-svg-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+                </svg>
+                <svg id="sound-svg-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="m22 9-6 6M16 9l6 6" />
+                </svg>
+              </button>
+              <button
+                id="btn-restart-quick"
+                type="button"
+                class="icon-btn icon-only"
+                aria-label="Nouvelle île"
+                title="Recommencer une nouvelle île"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="score-banner">
+            <div class="score-block">
+              <span class="score-label">Harmonie</span>
+              <span id="score-value" class="score-value">0</span>
+            </div>
+
+            <div class="tier-progress-wrap">
+              <div class="tier-meta">
+                <span id="tier-title" class="tier-title">Palier 1 · Terrasse d’Argile</span>
+                <span id="tier-target" class="tier-target">0 / 260</span>
+              </div>
+              <div
+                class="vine-bar"
+                role="progressbar"
+                aria-label="Progression vers le prochain palier écologique"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="tier-progressbar"
+              >
+                <div id="tier-fill" class="vine-fill"></div>
+              </div>
+            </div>
+
+            <div class="best-block">
+              <span class="score-label">Record</span>
+              <span id="best-value" class="best-value">0</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Bandeau des Reliques actives -->
+        <section
+          id="relics-strip"
+          class="relics-strip"
+          aria-label="Reliques Solarpunk actives"
+        ></section>
+
+        <!-- Message contextuel flottant (ex: Mode Rayon d'Or actif) -->
+        <div class="stage-spacer">
+          <div id="contextual-banner" class="contextual-banner" hidden></div>
+        </div>
+
+        <!-- Barre d'action ergonomique à une main (Zone du pouce) -->
+        <footer class="bottom-dock">
+          <button
+            id="btn-hold"
+            type="button"
+            class="dock-btn"
+            title="Mettre en réserve ou échanger (Touche R ou Espace)"
+          >
+            <canvas id="hold-canvas" class="mini-canvas tiny" width="64" height="64"></canvas>
+            <span class="dock-btn-title">Réserve</span>
+            <span id="hold-label" class="dock-btn-sub">Vide</span>
+          </button>
+
+          <div class="capsule-cluster">
+            <div
+              id="active-capsule"
+              class="capsule-main"
+              tabindex="0"
+              aria-label="Capsule active à planter : glisse-la sur l’île ou touche directement une parcelle"
+            >
+              <canvas id="current-canvas" class="mini-canvas" width="96" height="96"></canvas>
+              <div class="capsule-info">
+                <span id="current-family" class="capsule-tag">Flore · I</span>
+                <span id="current-name" class="capsule-name">Pousse</span>
+              </div>
+            </div>
+
+            <div class="capsule-next" title="Prochaine capsule">
+              <span class="next-label">Suiv.</span>
+              <canvas id="next-canvas" class="mini-canvas small" width="68" height="68"></canvas>
+            </div>
+          </div>
+
+          <button
+            id="btn-sunbeam"
+            type="button"
+            class="dock-btn"
+            title="Rayon d’Or : fait évoluer une tuile +1 rang ou purifie une friche (Touche E)"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#d9820b" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" fill="#ffd166" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" />
+            </svg>
+            <span class="dock-btn-title">Rayon</span>
+            <span id="sunbeam-label" class="dock-btn-sub">35%</span>
+          </button>
+
+          <button
+            id="btn-undo"
+            type="button"
+            class="dock-btn compact"
+            title="Rembobiner le dernier coup (Touche Z)"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
+            <span class="dock-btn-title">Retour</span>
+            <span id="undo-label" class="dock-btn-sub">×1</span>
+          </button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Jeton visuel qui suit le doigt pendant un glisser depuis la capsule -->
+    <canvas id="drag-ghost" class="drag-ghost" width="128" height="128" hidden></canvas>
+
+    <!-- Modale 1 : Choix d'une Relique Solarpunk au passage de Palier -->
+    <dialog id="relic-dialog" closedby="none" aria-labelledby="relic-title">
+      <div class="dialog-header">
+        <div>
+          <h2 id="relic-title" class="dialog-title">★ Nouveau Palier Écologique !</h2>
+          <p id="relic-subtitle" class="dialog-subtitle">
+            Choisis une innovation Solarpunk pour bénir ton archipel :
+          </p>
+        </div>
+      </div>
+      <div id="relic-choices" class="relic-choices-grid"></div>
+      <p id="relic-guard-hint" class="relic-guard-hint">
+        Sélectionne l’une des reliques ci-dessus pour poursuivre ton expédition.
+      </p>
+    </dialog>
+
+    <!-- Modale 2 : Herbier Solarpunk & Guide -->
+    <dialog id="codex-dialog" closedby="any" aria-labelledby="codex-title">
+      <div class="dialog-header">
+        <div>
+          <h2 id="codex-title" class="dialog-title">Herbier & Guide d’Héliopolis</h2>
+          <p class="dialog-subtitle">Fais fleurir les terrasses suspendues sans saturer l’île.</p>
+        </div>
+        <button
+          type="button"
+          class="close-btn"
+          data-close-dialog="codex-dialog"
+          aria-label="Fermer l’Herbier"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="rules-box">
+        <strong>Comment jouer (au pouce ou à la souris) :</strong>
+        <ul>
+          <li>
+            <strong>Fusion par 3+ :</strong> Pose une tuile à côté de <strong>2 tuiles identiques</strong> (ou plus) pour les fusionner en un bâtiment supérieur et libérer de l’espace !
+          </li>
+          <li>
+            <strong>Synergies :</strong> La <strong>Rosée</strong> irrigue les plantes voisines ; le <strong>Prisme</strong> capte l’énergie des plantes et de l’eau pour charger ton <strong>Rayon d’Or</strong>.
+          </li>
+          <li>
+            <strong>Rayon d’Or :</strong> Une fois chargé à 100%, active-le pour <strong>purifier un Monolithe</strong> ou <strong>promouvoir n’importe quelle tuile (+1 niveau)</strong> et déclencher d’immenses cascades !
+          </li>
+        </ul>
+      </div>
+
+      <div id="codex-list" class="codex-grid"></div>
+      <div class="version-footnote">HELIOS BLOOM <span id="app-version">v1.0.0</span></div>
+    </dialog>
+
+    <!-- Modale 3 : Bilan de Fin d'Expédition & Partage -->
+    <dialog id="gameover-dialog" closedby="any" aria-labelledby="gameover-title">
+      <div class="dialog-header">
+        <div>
+          <h2 id="gameover-title" class="dialog-title">Jardin à Maturité !</h2>
+          <p id="gameover-subtitle" class="dialog-subtitle">
+            Chaque parcelle de l’île abrite désormais la vie.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="close-btn"
+          data-close-dialog="gameover-dialog"
+          aria-label="Fermer le bilan"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="summary-stats">
+        <div class="stat-box">
+          <span class="stat-box-label">Score d’Harmonie</span>
+          <span id="go-score" class="stat-box-val">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">Palier atteint</span>
+          <span id="go-tier" class="stat-box-val">1</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">Plus grande Cascade</span>
+          <span id="go-cascade" class="stat-box-val">×1</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">Fusions réalisées</span>
+          <span id="go-merges" class="stat-box-val">0</span>
+        </div>
+      </div>
+
+      <pre id="share-preview" class="share-preview"></pre>
+
+      <div class="dialog-actions">
+        <button id="btn-share" type="button" class="secondary-btn">
+          Copier mon jardin
+        </button>
+        <button id="btn-play-again" type="button" class="primary-btn" autofocus>
+          Nouvelle île
+        </button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

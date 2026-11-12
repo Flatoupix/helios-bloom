@@ -1,0 +1,10 @@
+{
+  "name": "helios-bloom",
+  "version": "1.0.0",
+  "description": "HELIOS BLOOM — Jeu de puzzle-arcade stratégique Solarpunk jouable sur mobile et navigateur",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "test": "node --test tests/*.test.js"
+  }
+}
