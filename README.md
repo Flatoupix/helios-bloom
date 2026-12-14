@@ -20,7 +20,15 @@ Un jeu de **puzzle-arcade stratégique Solarpunk** jouable à un pouce sur mobil
 - **Reliques Roguelite, Défi du Jour & Herbier** : débloque 1 Relique parmi 3 à chaque palier écologique, relève le **Défi du Jour** (graine quotidienne commune + partage de carte en emojis) et complète l’**Herbier**.
 - **Synthétiseur Web Audio procédural** : kalimba boisé, gouttes d’eau et accords pentatoniques Lydiens générés en temps réel.
 
-## 🚀 Développement local
+## Du plateau au code
+
+Le plateau est jouable dans le navigateur. Pour comprendre une cascade, partir des [coordonnées hexagonales](src/hex.js), suivre la résolution dans le [moteur](src/game-engine.js), puis observer le [rendu](src/renderer.js). Le [son](src/audio.js) est isolé des règles.
+
+La répartition entre conception humaine, code personnel et assistance par IA reste à préciser.
+
+## Développement local
+
+Prévoir Python 3 pour le serveur statique et Node.js avec npm pour les [tests du moteur](tests/game-engine.test.js). Aucun paquet applicatif à installer. Lancer les tests dans un second terminal pendant que le serveur tourne.
 
 ```bash
 # Lancer le serveur local sur http://127.0.0.1:4173
